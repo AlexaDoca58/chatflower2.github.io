@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowey Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos simples y limpios */
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background-color: #0a0a0a;
+            color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Encabezado */
+        .header {
+            background-color: #000;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ff3333;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #ff3333;
+            font-size: 1.5em;
+        }
+
+        /* Panel de atajos */
+        .quick-actions {
+            padding: 20px;
+            background-color: #222;
+            border-bottom: 1px solid #333;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #ff3333;
+        }
+
+        .user-info h3 {
+            margin: 0;
+            color: #ff3333;
+        }
+
+        .user-info p {
+            margin: 5px 0 0 0;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .quick-btn {
+            background-color: #4a3f8c;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .quick-btn:hover {
+            background-color: #5a4f9c;
+        }
+
+        /* Área de chat */
+        .chat-area {
+            padding: 20px;
+            background-color: #111;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background-color: #ffd700;
+            color: #000;
+            margin-left: auto;
+            border-bottom-right-radius: 6px;
+        }
+
+        .flowey-message {
+            background-color: #4a3f8c;
+            color: white;
+            border-bottom-left-radius: 6px;
+        }
+
+        .typing {
+            background-color: #4a3f8c;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 6px;
+            max-width: 150px;
+            font-style: italic;
+            display: none;
+        }
+
+        /* Input */
+        .input-area {
+            padding: 15px 20px;
+            background-color: #222;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #333;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 25px;
+            background-color: #333;
+            color: white;
+        }
+
+        .input-area input:focus {
+            outline: none;
+            border-color: #ff3333;
+        }
+
+        .send-btn {
+            background-color: #ff3333;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            background-color: #ff5555;
+        }
+
+        /* Sugerencias */
+        .suggestions {
+            padding: 20px;
+            background-color: #222;
+            border-top: 1px solid #333;
+        }
+
+        .suggestions h3 {
+            margin: 0 0 15px 0;
+            color: #ff3333;
+        }
+
+        .suggestions p {
+            margin: 8px 0;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .action-btn:hover {
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>Chat con Flowey</h1>
+        </div>
+
+        <div class="quick-actions">
+            <div class="user-profile">
+                <img class="avatar" src="https://tse1.mm.bing.net/th/id/OIP.bjtdpeidYzpmvzSb_-rj0AHaHa?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Flowey">
+                <div class="user-info">
+                    <h3>Flowey la Flor</h3>
+                    <p>Tu "mejor amigo" en el Subsuelo</p>
+                </div>
+            </div>
+            
+            <div class="quick-buttons">
+                <button class="quick-btn" data-query="Cómo pasar la ruta Pacifista">Ruta Pacifista</button>
+                <button class="quick-btn" data-query="Cómo completar la ruta Genocida">Ruta Genocida</button>
+                <button class="quick-btn" data-query="Cómo derrotar a Sans">Derrotar a Sans</button>
+                <button class="quick-btn" data-query="Cómo vencer a Undyne la Indomable">Vencer a Undyne</button>
+                <button class="quick-btn" data-query="Cómo conseguir el final Verdadero">Final Verdadero</button>
+                <button class="quick-btn" data-query="Cómo hacer la cita con Papyrus">Cita con Papyrus</button>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="message flowey-message">
+                <p>¡Hola! Soy Flowey, Flowey la Flor. Pregúntame sobre RUTAS, JEFES, PERSONAJES o MECÁNICAS del juego.</p>
+            </div>
+            <div class="typing" id="typing">Flowey está escribiendo...</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Escribe tu mensaje...">
+            <button class="send-btn" id="send-btn">→</button>
+        </div>
+
+        <div class="suggestions">
+            <h3>Sugerencias</h3>
+            <p>• Ser paciente desbloquea nuevas opciones en combates</p>
+            <p>• Lee todas las placas para encontrar pistas</p>
+            <p>• Escucha la banda sonora mientras chateas</p>
+            
+            <div class="action-btns">
+                <button class="action-btn" id="regenerate-btn">Regenerar</button>
+                <button class="action-btn" id="save-btn">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatArea = document.querySelector('.chat-area');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const quickBtns = document.querySelectorAll('.quick-btn');
+            const typing = document.getElementById('typing');
+            const regenerateBtn = document.getElementById('regenerate-btn');
+            const saveBtn = document.getElementById('save-btn');
+
+            // Respuestas de Flowey
+            const floweyResponses = {
+                "cómo pasar la ruta pacifista": "¡Patético! Para la ruta Pacifista, NO debes matar a NADIE (0 EXP). Debes ACTUAR y perdonar a todos. Además, debes tener citas con Papyrus y Undyne, y hacerte amigo de Alphys.",
+                "cómo completar la ruta genocida": "¡Excelente elección! Para la ruta Genocida, debes eliminar a CADA monstruo en cada área. Cuando el contador de encuentros esté vacío, el mensaje 'Pero nadie vino' aparecerá.",
+                "cómo conseguir el final verdadero": "Para el Final Verdadero, completa la ruta Pacifista. Después de derrotar a Photoshop Flowey, carga tu partida y regresa al Hotel de MTT.",
+                "qué es la ruta neutral": "La ruta Neutral es el final por defecto. Resulta si matas a algunos monstruos, pero no a todos. El final varía según a quién perdonaste o mataste.",
+                "cómo derrotar a sans": "¡Ja, ja, ja! ¿Quieres enfrentarte a Sans? En la ruta Genocida, él es el jefe final. Debes esquivar sus ataques en el modo de combate especial.",
+                "cómo vencer a undyne la indomable": "Para vencer a Undyne la Indomable en la ruta Genocida, debes sobrevivir a sus ataques de lanzas verdes. ¡No puedes ACTUAR ni HUIR!",
+                "cómo derrotar a asgore": "Para derrotar a Asgore, puedes reducir sus PV a cero. Pero en la ruta Pacifista, puedes ACTUAR y mostrarle MERCED hasta que se rinda.",
+                "cómo superar a mettaton ex": "¡El show debe continuar! Para derrotar a Mettaton EX, usa las opciones ACTUAR para aumentar tu Rating.",
+                "cómo hacer la cita con papyrus": "Para la cita con Papyrus, primero debes enfrentarte a él en Snowdin. Luego, en lugar de pelear, ACTÚA y FLIRTEA hasta que se rinda.",
+                "cómo hacerse amigo de undyne": "Para hacerte amigo de Undyne, primero debes sobrevivir a su persecución. Luego, en Hotland, dale agua cuando se desmaye.",
+                "qué es exp y love": "EXP significa 'Puntos de Ejecución' y LOVE es 'Nivel de Violencia'. Ganar EXP aumenta tu LOVE, lo que te hace más fuerte pero también más despiadado.",
+                "cómo ganar dinero rápido": "¡Ja, ja! Para ganar dinero rápido, derrota a enemigos o completa acertijos.",
+                "cómo navegar por las ruinas": "Las Ruinas son el área inicial. Sigue los consejos de Toriel y resuelve los acertijos.",
+                "cómo pasar snowdin": "En Snowdin, enfrenta a Papyrus y sus trampas. Para la ruta Pacifista, debes perdonarlo después de esquivar sus ataques.",
+                "cómo explorar waterfall": "Waterfall es un área oscura y misteriosa. Usa el paraguas para protegerte de las gotas venenosas.",
+                "default": "No entendí la pregunta, humano. Pregunta algo específico sobre RUTAS, JEFES, PERSONAJES o MECÁNICAS."
+            };
+
+            function addMessage(text, sender) {
+                const message = document.createElement('div');
+                message.classList.add('message', sender === 'user' ? 'user-message' : 'flowey-message');
+                message.innerHTML = `<p>${text}</p>`;
+                chatArea.appendChild(message);
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            function showTyping() {
+                typing.style.display = 'block';
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            function hideTyping() {
+                typing.style.display = 'none';
+            }
+
+            function getResponse(query) {
+                const lowerQuery = query.toLowerCase();
+                let response = 'default';
+
+                for (const keyword in floweyResponses) {
+                    if (lowerQuery.includes(keyword)) {
+                        response = keyword;
+                        break;
+                    }
+                }
+                
+                showTyping();
+                
+                setTimeout(() => {
+                    hideTyping();
+                    addMessage(floweyResponses[response], 'flowey');
+                }, 1000);
+            }
+
+            function sendMessage(queryFromButton = null) {
+                const query = queryFromButton || userInput.value.trim();
+                if (query === '') return;
+
+                addMessage(query, 'user');
+                getResponse(query);
+
+                if (!queryFromButton) {
+                    userInput.value = '';
+                }
+            }
+
+            // Eventos
+            sendBtn.addEventListener('click', () => sendMessage());
+            userInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            quickBtns.forEach(button => {
+                button.addEventListener('click', () => {
+                    const query = button.getAttribute('data-query');
+                    sendMessage(query);
+                });
+            });
+
+            regenerateBtn.addEventListener('click', () => {
+                addMessage("¡Ja, ja! ¿Quieres que repita algo?", 'flowey');
+            });
+
+            saveBtn.addEventListener('click', () => {
+                addMessage("¡Solo yo puedo salvar y cargar! Toma una captura si quieres guardar esto.", 'flowey');
+            });
+        });
+    </script>
+</body>
+</html>
